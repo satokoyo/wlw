@@ -4,7 +4,7 @@
 /* WonderLandDeck 1.0 — self-contained Wonder.NET deck editor. */
 (function () {
   'use strict';
-  const VERSION = '1.5.8';
+  const VERSION = '1.5.9';
   const GROUPS = ['skill', 'master', 'assist', 'soul', 'reserve'];
   const TYPES = {1: 'skill', 2: 'assist', 3: 'soul', 8: 'mskill'};
   const LABEL = {skill: 'スキル', assist: 'アシスト', soul: 'ソウル', mskill: 'マスタースキル', reserve: 'リザーブ'};
@@ -111,7 +111,7 @@
         if(v.masterCategory!=null && ![1,2,3,4,5].includes(v.masterCategory))throw Error('MS条件が不正です');
         if(v.role!=null && !['fighter','attacker','supporter'].includes(v.role))throw Error('ロール条件が不正です');
         if(v.stages && (!v.condition || !Array.isArray(v.stages) || v.stages.some((x,i)=>!Number.isInteger(x.count)||x.count<1||x.count>5||(i>0&&x.count<=v.stages[i-1].count)||!(x.value===null||Number.isFinite(x.value)))))throw Error('段階条件が不正です');
-        if(v.source!=null && ![939,778,788,769,945,1005,984].includes(v.source))throw Error('参考値の出典が不正です');
+        if(v.source!=null && ![939,778,788,769,945,1005,984,450,556].includes(v.source))throw Error('参考値の出典が不正です');
         if(v.condition && (!Number.isInteger(v.condition.count)||v.condition.count<1||v.condition.count>5||Object.keys(v.condition).some(k=>!['count','rarity','category','level','excludeSoul'].includes(k))))throw Error('参考値の条件が不正です');
         for(const [overlap,values] of Object.entries(v.byOverlap || {}))if(!/^(?:[0-9]|10)$/.test(overlap)||!['base','active'].every(k=>values[k]===null||Number.isFinite(values[k])))throw Error('強化値別データが不正です');
       }
@@ -165,8 +165,9 @@
     return yes>=rule.count?true:yes+unknown<rule.count?false:null;
   }
   function referenceValue(entry,card,active=false,context,stat){
-    if(active && balanceIndex.get(card?.id)?.unknownActive.includes(stat))return {value:null,approximate:false,calibrated:false};
-    if(card?.errata){
+    const adjustment=balanceIndex.get(card?.id);
+    if(active && adjustment?.unknownActive.includes(stat) && entry?.reviewedVersion!==adjustment.version)return {value:null,approximate:false,calibrated:false};
+    if(card?.errata && !entry?.reviewedVersion){
       if(active && card.errata.unknownActive.includes(stat))return {value:null,approximate:false,calibrated:false,errataUnknown:true};
       if(referenceNoImpact(card,stat) || (!active && referenceNoImpact(card,stat,true)))return {value:0,approximate:false,calibrated:false,noImpact:true};
       // All revised special attack modifiers are unknown; unchanged modifiers use
@@ -723,21 +724,21 @@
     const row=referenceFor(c,referenceMap);
     return `<section class="reference"><strong>ステータス参考値（Wiki掲載値）</strong><p>強化値別の記載がある項目のみ補正。実際の威力ではありません。</p>${Object.entries(STAT_LABELS).map(([key,label])=>{
       const v=row?.stats[key],normal=referenceValue(v,c,false,referenceCastContext(),key),special=referenceValue(v,c,true,referenceCastContext(),key),unit='';
-      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && !c.errata && !balanceIndex.get(c.id)?.unknownActive.includes(key)?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
+      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && (v.reviewedVersion || (!c.errata && !balanceIndex.get(c.id)?.unknownActive.includes(key)))?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
     }).join('')}<p>確認日 ${esc(referenceData?.reviewedAt || '—')}。能力への言及がなければ0。数値不明は最後の掲載値を使用し、旧値は区別します。</p></section>`;
   }
   function referenceDeck(e){
     const values=referenceTotals(e.slots,catalog,referenceMap,referenceLevel,referenceActive,referenceCastContext().castName,referenceCastContext().role);
     return `<section class="reference"><strong>装備の掲載値小計（参考）</strong><div>${Object.entries(values).map(([k,v])=>`${STAT_LABELS[k]} ${v.known?(v.approximate?'≈':'')+refNumber(v.value):'—'} <small>不明${v.unknown}枚${v.calibrated?' · 強化値対応'+v.calibrated+'枚':''}${v.historical?' · 旧値'+v.historical+'枚':''}</small>`).join('<br>')}</div><details><summary>計算条件・注意</summary><label>想定Lv <select id="reference-level">${Array.from({length:8},(_,i)=>`<option ${referenceLevel===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><label><input id="reference-active" type="checkbox" ${referenceActive?'checked':''}>特殊効果の最大成長・条件達成を仮定</label><p>Wiki掲載値の比較用。記載のない強化値は未補正。装備条件・MSカテゴリ・専用ロールは対応項目のみ判定。≈は概算を含む小計。†は修正後の数値が未判明のため最後の掲載値を使用。影響なしを公式効果文で確認できた項目は0。${referenceActive?'成長型は最大値を使用。森の内外など相反する条件を含む個別最大の小計であり、全効果が同時発動する実戦値ではありません。戦闘条件を仮定しますが、装備条件の不足は除外し、発動する低下効果も差し引きます。':'通常値と対応する装備条件が成立する効果を集計。'}リザーブ・キャスト基礎値・バフ・未収録の増減は含みません。能力間で尺度が異なるため、SS・DS・スキル同士は合算しません。</p><p>${esc(referenceState)} · ${esc(referenceData?.reviewedAt || '')}</p></details></section>`;
   }
-  async function loadReference(file='reference-stats-1.5.8.json'){
+  async function loadReference(file='reference-stats-1.5.9.json'){
     const ctl=new AbortController();aborts.add(ctl);const timer=setTimeout(()=>ctl.abort(),12000);
     try{
       const response=await fetch('https://satokoyo.github.io/wlw/'+file,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
       if(!response.ok)throw Error('HTTP '+response.status);
       const data=await response.json(),index=referenceIndex(data),effects=effectFilterIndex(data.effectFilters),revisions=cardErrataIndex(data.errata);
       // Only fixed, reviewed source links may be rendered.
-      for(const page of [939,778,788,769,945,1005,984])if(data.sources?.[page]!==`https://w.atwiki.jp/wlws/pages/${page}.html`)throw Error('出典が不正です');
+      for(const page of [939,778,788,769,945,1005,984,450,556])if(data.sources?.[page]!==`https://w.atwiki.jp/wlws/pages/${page}.html`)throw Error('出典が不正です');
       if(!host.isConnected)return;
       balanceIndex=new Map(data.balance.cards.map(row=>[row.id,{...row,date:data.balance.date,version:data.balance.version}]));
       referenceData=data;referenceMap=index;customEffectIndex=effects;errataIndex=revisions;referenceState='取得済み';
@@ -854,7 +855,7 @@
     const balance=balanceIndex.get(c.id);
     const why=e.reason(c), current=e.current;
     const equipped=e.slots.filter(s=>s.id===c.id).map(slotLabel);
-    detail.innerHTML=`<div class="detail-title"><h2>${esc(c.name)}</h2><button data-action="detail-close">閉じる</button></div><div class="detail-summary"><img class="portrait" src="${img(c)}" alt="${esc(c.name)}"><div class="data"><span>${esc(LABEL[c.kind])}</span>${c.level?`<span>使用可能 Lv.${c.level}</span>`:''}${c.rarity?`<span>${RARITY[c.rarity]||c.rarity}</span>`:''}<span>強化 ${esc(overlap(c))}</span>${c.mp!=null?`<span>MP ${c.mp}</span>`:''}${c.uses!=null?`<span>使用回数 ${c.uses}</span>`:''}${c.first!=null?`<span>初回CT ${c.first}</span>`:''}${c.next!=null?`<span>再使用CT ${c.next}</span>`:''}</div></div><div class="detail-body">${balance?`<p><strong>Ver.${esc(balance.version)} 調整</strong><br>${esc(balance.note)}</p>`:''}${equipped.length?`<p class="muted">装備中：${esc(equipped.join(' ／ '))}</p>`:''}${c.errata?`<p class="muted errata-note">エラッタ ${esc(c.errata.date.replaceAll('-','/'))} · Ver.${esc(c.errata.version)}${new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})<c.errata.date?'（適用予定の内容）':''}<br>変更された攻撃補正の数値は未確認のため？で表示します。</p>`:''}<div class="effect">${c.effect?effectHTML(c.effect):esc(c.previewStatus || '効果情報は未取得です。')}</div>${c.peculiar.map(r=>`<p class="muted">固有効果：${esc(r.na)}のみ適用</p>`).join('')}${c.boosts.length?`<p class="muted">強化対象：${esc(c.boosts.join('・'))}</p>`:''}${referenceDetail(c)}${acquisitionHTML(c,referenceData?.acquisition)}</div><div class="actions"><p class="reason">${esc(why || (c.equipped?'他枠に装備中です。公式の入れ替え処理で構成を更新します。':slotLabel(current)+'にセットします'))}</p><button class="primary" data-action="save" ${why?'disabled':''}>この枠にセット</button>${current?.editable && current.id?`<button data-action="remove" ${e.locked||e.loading?'disabled':''}>この枠のカードをはずす</button>`:''}</div>`;
+    detail.innerHTML=`<div class="detail-title"><h2>${esc(c.name)}</h2><button data-action="detail-close">閉じる</button></div><div class="detail-summary"><img class="portrait" src="${img(c)}" alt="${esc(c.name)}"><div class="data"><span>${esc(LABEL[c.kind])}</span>${c.level?`<span>使用可能 Lv.${c.level}</span>`:''}${c.rarity?`<span>${RARITY[c.rarity]||c.rarity}</span>`:''}<span>強化 ${esc(overlap(c))}</span>${c.mp!=null?`<span>MP ${c.mp}</span>`:''}${c.uses!=null?`<span>使用回数 ${c.uses}</span>`:''}${c.first!=null?`<span>初回CT ${c.first}</span>`:''}${c.next!=null?`<span>再使用CT ${c.next}</span>`:''}</div></div><div class="detail-body">${balance?`<p><strong>Ver.${esc(balance.version)} 調整</strong><br>${esc(balance.note)}</p>`:''}${equipped.length?`<p class="muted">装備中：${esc(equipped.join(' ／ '))}</p>`:''}${c.errata?`<p class="muted errata-note">エラッタ ${esc(c.errata.date.replaceAll('-','/'))} · Ver.${esc(c.errata.version)}${new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})<c.errata.date?'（適用予定の内容）':''}<br>未確認の補正値は？で表示します。</p>`:''}<div class="effect">${c.effect?effectHTML(c.effect):esc(c.previewStatus || '効果情報は未取得です。')}</div>${c.peculiar.map(r=>`<p class="muted">固有効果：${esc(r.na)}のみ適用</p>`).join('')}${c.boosts.length?`<p class="muted">強化対象：${esc(c.boosts.join('・'))}</p>`:''}${referenceDetail(c)}${acquisitionHTML(c,referenceData?.acquisition)}</div><div class="actions"><p class="reason">${esc(why || (c.equipped?'他枠に装備中です。公式の入れ替え処理で構成を更新します。':slotLabel(current)+'にセットします'))}</p><button class="primary" data-action="save" ${why?'disabled':''}>この枠にセット</button>${current?.editable && current.id?`<button data-action="remove" ${e.locked||e.loading?'disabled':''}>この枠のカードをはずす</button>`:''}</div>`;
   }
   let publicPreviewPromise=null;
   async function publicPreviewIndex(){

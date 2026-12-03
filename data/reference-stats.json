@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-09-25.2",
-  "reviewedAt": "2026-09-25",
+  "revision": "2026-12-03.1",
+  "reviewedAt": "2026-12-03",
   "sources": {
     "939": "https://w.atwiki.jp/wlws/pages/939.html",
     "778": "https://w.atwiki.jp/wlws/pages/778.html",
@@ -9,7 +9,9 @@
     "769": "https://w.atwiki.jp/wlws/pages/769.html",
     "945": "https://w.atwiki.jp/wlws/pages/945.html",
     "1005": "https://w.atwiki.jp/wlws/pages/1005.html",
-    "984": "https://w.atwiki.jp/wlws/pages/984.html"
+    "984": "https://w.atwiki.jp/wlws/pages/984.html",
+    "450": "https://w.atwiki.jp/wlws/pages/450.html",
+    "556": "https://w.atwiki.jp/wlws/pages/556.html"
   },
   "notice": "Wiki掲載値の参考比較。特殊効果は最大成長を仮定。未補正・未収録あり。",
   "cards": [
@@ -148,8 +150,14 @@
       "stats": {
         "ss": {
           "base": 3.15,
-          "active": 3.15,
-          "source": 939
+          "active": 16,
+          "source": 769,
+          "note": "S調整後のMP条件成立時、高HP側の掲載上限。通常分を別加算しない。",
+          "reviewedVersion": "5.38-S",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
         }
       }
     },
@@ -227,14 +235,14 @@
       "stats": {
         "ds": {
           "base": 0,
-          "active": 11.8,
+          "active": 8.4,
           "source": 769,
-          "note": "5.38-L後、森の外。約5.9目盛をDS表の尺度へ換算",
+          "note": "S調整後、森の外で約4.2目盛り。",
+          "reviewedVersion": "5.38-S",
           "approximate": true,
           "approximateStates": [
             "active"
-          ],
-          "errata": "5.38-L"
+          ]
         }
       }
     },
@@ -244,10 +252,10 @@
       "stats": {
         "ds": {
           "base": null,
-          "active": 12.2,
+          "active": 10,
           "source": 769,
-          "note": "5.38-L後の推定範囲5.4〜6.1目盛をDS尺度10.8〜12.2へ換算。参考試算は上端12.2。実測確定値ではない",
-          "errata": "5.38-L",
+          "note": "S調整後の通常分を含む約5目盛り。",
+          "reviewedVersion": "5.38-S",
           "approximate": true,
           "approximateStates": [
             "active"
@@ -353,8 +361,14 @@
         },
         "ds": {
           "base": 2.2,
-          "active": 2.2,
-          "source": 778
+          "active": 24,
+          "source": 769,
+          "note": "MP条件成立時の高HP側の掲載上限12目盛りを換算。通常分を別加算しない。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
         },
         "skill": {
           "base": 0,
@@ -1983,9 +1997,14 @@
       "stats": {
         "skill": {
           "base": 0,
-          "active": 20,
-          "source": 788,
-          "note": "5.38-L後。1.67は初回ヒット後であり通常値ではない"
+          "active": 15.83,
+          "source": 769,
+          "note": "S調整後の最大成長時。",
+          "reviewedVersion": "5.38-S",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ]
         }
       }
     },
@@ -2044,10 +2063,10 @@
       "stats": {
         "ss": {
           "base": null,
-          "active": null,
-          "note": "特殊分7.5〜8の上端を採用。森の外を仮定",
-          "source": 939,
-          "specialDelta": 8,
+          "active": 7.5,
+          "source": 769,
+          "note": "S調整後、森の外・MAX時の特殊SS。",
+          "reviewedVersion": "5.38-S",
           "approximate": true,
           "approximateStates": [
             "active"
@@ -2298,9 +2317,14 @@
       "stats": {
         "ss": {
           "base": 0,
-          "active": 6,
-          "source": 939,
-          "note": "5.38-I後の最大成長値"
+          "active": 5,
+          "source": 769,
+          "note": "S調整後の最大成長時。DSの修正後上限は未確認。",
+          "reviewedVersion": "5.38-S",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
         },
         "ds": {
           "base": 3.7,
@@ -2314,9 +2338,14 @@
         },
         "skill": {
           "base": 0,
-          "active": 6.67,
-          "note": "攻撃による成長",
-          "source": 788
+          "active": 3.33,
+          "source": 769,
+          "note": "S調整後の最大成長時。DSの修正後上限は未確認。",
+          "reviewedVersion": "5.38-S",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ]
         }
       }
     },
@@ -3695,6 +3724,17 @@
           "base": 6.26,
           "active": 6.26,
           "source": 778
+        },
+        "ss": {
+          "base": 0,
+          "active": 10,
+          "source": 556,
+          "note": "時間経過時の高HP側の最大値。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
         }
       }
     },
@@ -4557,6 +4597,144 @@
           "active": 22.27,
           "note": "特殊効果最大時の合計",
           "source": 778
+        }
+      }
+    },
+    {
+      "name": "誠実な王の服",
+      "kind": "assist",
+      "stats": {
+        "ss": {
+          "base": 0,
+          "active": 5,
+          "source": 769,
+          "note": "チェイン条件達成中。DSは低下分を差し引いた合計が未確認。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
+        },
+        "skill": {
+          "base": 0,
+          "active": 3.33,
+          "source": 769,
+          "note": "チェイン条件達成中。DSは低下分を差し引いた合計が未確認。",
+          "reviewedVersion": "5.38-R",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ]
+        }
+      }
+    },
+    {
+      "name": "冥界を渡るランタン",
+      "kind": "assist",
+      "stats": {
+        "ss": {
+          "base": 0,
+          "active": 6,
+          "source": 769,
+          "note": "レベルアップ時の高HP側の最大値。DSは約5.5目盛り。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
+        },
+        "ds": {
+          "base": 0,
+          "active": 11,
+          "source": 769,
+          "note": "レベルアップ時の高HP側の最大値。DSは約5.5目盛り。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ]
+        },
+        "skill": {
+          "base": 0,
+          "active": 2.5,
+          "source": 769,
+          "note": "レベルアップ時の高HP側の最大値。DSは約5.5目盛り。",
+          "reviewedVersion": "5.38-R",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ]
+        }
+      }
+    },
+    {
+      "name": "天女トヨウケビメ",
+      "kind": "soul",
+      "stats": {
+        "ss": {
+          "base": 0,
+          "active": 5,
+          "source": 450,
+          "note": "他のSRアシスト1枚発動時。DSは約4目盛り。5.38-Sの調整対象は消費MP軽減。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ],
+          "condition": {
+            "count": 1,
+            "rarity": 3
+          },
+          "automatic": true
+        },
+        "ds": {
+          "base": 0,
+          "active": 8,
+          "source": 450,
+          "note": "他のSRアシスト1枚発動時。DSは約4目盛り。5.38-Sの調整対象は消費MP軽減。",
+          "reviewedVersion": "5.38-R",
+          "approximate": true,
+          "approximateStates": [
+            "active"
+          ],
+          "condition": {
+            "count": 1,
+            "rarity": 3
+          },
+          "automatic": true
+        },
+        "skill": {
+          "base": 0,
+          "active": 3.33,
+          "source": 450,
+          "note": "他のSRアシスト1枚発動時。DSは約4目盛り。5.38-Sの調整対象は消費MP軽減。",
+          "reviewedVersion": "5.38-R",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ],
+          "condition": {
+            "count": 1,
+            "rarity": 3
+          },
+          "automatic": true
+        }
+      }
+    },
+    {
+      "name": "伝国の玉璽",
+      "kind": "assist",
+      "stats": {
+        "skill": {
+          "base": 0,
+          "active": 25.83,
+          "source": 769,
+          "note": "S調整後のMP条件成立時、高HP側の最大値。",
+          "reviewedVersion": "5.38-S",
+          "approximate": false,
+          "approximateStates": [
+            "active"
+          ]
         }
       }
     }

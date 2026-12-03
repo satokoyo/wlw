@@ -17,7 +17,7 @@ test('errata date combines with other filters and never includes unrecorded card
 });
 test('revised modifiers do not use old special values; unchanged base remains usable',()=>{
  const feather=card('伏龍の白羽扇'),row=referenceFor(feather,refs);
- assert.equal(referenceValue(row.stats.ds,feather,true,null,'ds').value,null);
+ assert.equal(referenceValue(row.stats.ds,feather,true,null,'ds').value,24);
  assert.equal(referenceValue(row.stats.ds,feather,false,null,'ds').value,2.2);
  assert.equal(referenceValue(row.stats.ss,feather,true,null,'ss').value,1.15);
  assert.equal(referenceValue(row.stats.skill,feather,true,null,'skill').value,0);
@@ -36,4 +36,13 @@ test('release manifest binds version, data digest, source file and SRI',()=>{
  assert.equal(data.dataRevision,release.dataRevision);
  assert.equal(newerRelease('1.5.5',release,'old'),true);assert.equal(newerRelease('9.0.0',release,'old'),false);assert.equal(newerRelease(release.version,release,release.dataRevision),false);assert.equal(newerRelease(release.version,release,'0000000000000000'),true);
  for(const field of ['script','reference','integrity'])assert.throws(()=>validateRelease({...release,[field]:'https://evil.example/code'}));
+});
+test('トヨウケビメの攻撃補正はレベル到達済みの別SR装備を1枚必要とする',()=>{
+ const c=card('天女トヨウケビメ'), entry=referenceFor(c,refs).stats.ds;
+ const ctx={level:4,slots:[{id:c.id,type:'soul'},{id:'ally',type:'assist'}],catalog:new Map([['ally',{level:5,rarity:3}]])};
+ assert.equal(referenceValue(entry,c,true,ctx,'ds').value,0);
+ ctx.level=5;
+ assert.equal(referenceValue(entry,c,false,ctx,'ds').value,8);
+ ctx.slots[1].type='reserve';
+ assert.equal(referenceValue(entry,c,true,ctx,'ds').value,0);
 });

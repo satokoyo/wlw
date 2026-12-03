@@ -5,8 +5,8 @@ const data=JSON.parse(read('data/reference-stats.json'));
 test('reference data validates; all reviewed entries have fixed public source and finite values or null',()=>{
  const index=referenceIndex(data);assert.equal(index.size,new Set(data.cards.flatMap(r=>[r.name,...(r.aliases||[])].map(n=>r.kind+':'+n.normalize('NFKC').toLocaleLowerCase('ja').replace(/\s/g,'')))).size);
  assert.ok(data.cards.length>=180);
- for(const row of data.cards){assert.ok(referenceFor(row,index));for(const v of Object.values(row.stats)){assert.ok([939,778,788,769,945,1005,984].includes(v.source));assert.equal(v.strength ?? data.defaults.strength,'unspecified');}}
- assert.deepEqual({...JSON.parse(read('data/reference-stats.json')),acquisition:JSON.parse(read('data/acquisition.json')),effectFilters:JSON.parse(read('data/effect-filters.json')),errata:JSON.parse(read('data/card-errata.json'))},((({dataRevision,...content})=>content)(JSON.parse(read('dist/reference-stats-1.5.8.json')))));
+ for(const row of data.cards){assert.ok(referenceFor(row,index));for(const v of Object.values(row.stats)){assert.ok([939,778,788,769,945,1005,984,450,556].includes(v.source));assert.equal(v.strength ?? data.defaults.strength,'unspecified');}}
+ assert.deepEqual({...JSON.parse(read('data/reference-stats.json')),acquisition:JSON.parse(read('data/acquisition.json')),effectFilters:JSON.parse(read('data/effect-filters.json')),errata:JSON.parse(read('data/card-errata.json'))},((({dataRevision,...content})=>content)(JSON.parse(read('dist/reference-stats-1.5.9.json')))));
 });
 test('exact name binding normalizes widths and whitespace, separates kinds and refuses ambiguity',()=>{
  const index=referenceIndex(data);
@@ -44,10 +44,10 @@ test('short loader locks duplicate launches and resets on error/timeout',()=>{
  l.script.onerror();assert.equal(l.window.__wonderDeckLoading,undefined);assert.equal(l.alerts.length,1);l.run();assert.notEqual(l.script,first);l.timeout();assert.equal(l.window.__wonderDeckLoading,undefined);
 });
 test('loader preserves an existing same-version UI and has matching integrity for the versioned script',()=>{
- const l=loader();let shown=0;l.window.__wonderDeck={version:'1.5.8',show:()=>shown++};l.run();assert.equal(shown,1);assert.equal(l.script,undefined);
+ const l=loader();let shown=0;l.window.__wonderDeck={version:'1.5.9',show:()=>shown++};l.run();assert.equal(shown,1);assert.equal(l.script,undefined);
  delete l.window.__wonderDeck;l.run();
- assert.equal(l.script.src,'https://satokoyo.github.io/wlw/wonder-deck-1.5.8.js');
- assert.equal(l.script.integrity,'sha384-'+crypto.createHash('sha384').update(read('dist/wonder-deck-1.5.8.js')).digest('base64'));
+ assert.equal(l.script.src,'https://satokoyo.github.io/wlw/wonder-deck-1.5.9.js');
+ assert.equal(l.script.integrity,'sha384-'+crypto.createHash('sha384').update(read('dist/wonder-deck-1.5.9.js')).digest('base64'));
  assert.equal(l.script.crossOrigin,'anonymous');assert.ok(code.length<1600);
 });
 
@@ -116,7 +116,7 @@ test('reviewed values prefer numeric tables and discard superseded or unverified
  assert.equal(v('踊り続ける玩具の汽車','skill').active,24.17);
  assert.equal(v('花の妖精王子の羽','skill').base,0);
  assert.equal(v('鬼神の指輪','skill').active,10);
- assert.equal(v('乙女が流した神秘の涙','ds').active,11.8);
+ assert.equal(v('乙女が流した神秘の涙','ds').active,8.4);
  assert.equal(v('魔女が示す宝のマント','ds').active,7.7);
 });
 test('dedicated supplemental effects require the matching cast, retaining unconditional base',()=>{
@@ -151,7 +151,7 @@ test('errata remove obsolete offensive effects and do not reuse pre-nerf DS caps
  assert.deepEqual(Object.values(sword).map(v=>[v.base,v.active]),[[2.35,2.35],[2.17,2.17],[0,0]]);
  assert.equal(get('幻炎に映る聖樹').ds.active,3.7);
  assert.equal(get('鍔鳴る人喰いの魔刃').ds.active,17.2);
- assert.equal(get('九環の錫杖').ds.active,12.2);
+ assert.equal(get('九環の錫杖').ds.active,10);
 });
 test('MS category equipment gates survive max-effect assumptions and reserve does not qualify',()=>{
  const index=referenceIndex(data),card={id:'s',name:'破壊少女シヴァ',kind:'soul'},entry=referenceFor(card,index).stats.ss;
@@ -221,7 +221,7 @@ test('latest available historical values are flagged and aggregated without revi
  const removed=referenceFor({kind:'assist',name:'意思持つ災厄の魔法剣'},index).stats;
  assert.equal(removed.skill.active,0);assert.equal(removed.ds.active,2.17);
  const latest=referenceFor({kind:'assist',name:'九環の錫杖'},index).stats.ds;
- assert.equal(latest.active,12.2);assert.equal(latest.historicalStates,undefined);
+ assert.equal(latest.active,10);assert.equal(latest.historicalStates,undefined);
 });
 
 test('activation triggers and debuff resistance are not offensive stat changes',()=>{
