@@ -4,7 +4,7 @@
 /* WonderLandDeck 1.0 — self-contained Wonder.NET deck editor. */
 (function () {
   'use strict';
-  const VERSION = '1.5.7';
+  const VERSION = '1.5.8';
   const GROUPS = ['skill', 'master', 'assist', 'soul', 'reserve'];
   const TYPES = {1: 'skill', 2: 'assist', 3: 'soul', 8: 'mskill'};
   const LABEL = {skill: 'スキル', assist: 'アシスト', soul: 'ソウル', mskill: 'マスタースキル', reserve: 'リザーブ'};
@@ -12,6 +12,7 @@
   const RARITY = {1: 'N', 2: 'R', 3: 'SR', 4: 'WR'};
   const CUSTOM_EFFECTS = {evade:'回避距離',skillPower:'スキル攻撃力',killDamage:'撃破ダメージ',expRange:'経験値獲得範囲'};
   const EFFECTS = {1: 'ストレート', 2: 'ドロー', 4: 'スピード', 8: 'HP', 16: 'MP',...CUSTOM_EFFECTS};
+  let balanceIndex=new Map();
   let customEffectIndex=new Map(), errataIndex=new Map();
   const VERSIONS = {1: 'Ver.1', 2: 'Ver.2', 3: 'Ver.3', 4: 'Ver.4', 5: 'Ver.5', 9: 'NEW', 19: 'キャスト専用', 20: 'イベント', 50: 'クラフト', 70: '冒険譚', 90: '特典'};
   const WORDS = {sti:'使用可能レベルに達すると、以下の効果を発動する。',zcs:'【全キャスト共通スキル】',ass:'【アシスト】',bka:'【冒険専用アシスト】',bks:'【冒険専用スキル】',ksh:'この効果はストーリーモードでのみ発動する。',kss:'このカードはストーリーモードでのみ使用できる。',fli:'フリックをすると即時発動する。',sau:'▲ストレート攻撃力が上がる',sad:'▼ストレート攻撃力が下がる',dau:'▲ドロー攻撃力が上がる',dad:'▼ドロー攻撃力が下がる',hpu:'▲最大ＨＰが上がる',hpd:'▼最大ＨＰが下がる',mpu:'▲最大ＭＰが上がる',mpd:'▼最大ＭＰが下がる',spu:'▲スピードが上がる',spd:'▼スピードが下がる',sku:'▲スキル防御力が上がる'};
@@ -164,6 +165,7 @@
     return yes>=rule.count?true:yes+unknown<rule.count?false:null;
   }
   function referenceValue(entry,card,active=false,context,stat){
+    if(active && balanceIndex.get(card?.id)?.unknownActive.includes(stat))return {value:null,approximate:false,calibrated:false};
     if(card?.errata){
       if(active && card.errata.unknownActive.includes(stat))return {value:null,approximate:false,calibrated:false,errataUnknown:true};
       if(referenceNoImpact(card,stat) || (!active && referenceNoImpact(card,stat,true)))return {value:0,approximate:false,calibrated:false,noImpact:true};
@@ -287,13 +289,18 @@
     }
     return index;
   }
+  function matchesChangeDate(card,date){
+    if(!date)return true;
+    const dates=[card?.errata?.date,balanceIndex.get(card?.id)?.date];
+    return date==='any'?dates.some(Boolean):dates.includes(date);
+  }
   const emptyFilter = () => ({q:'',kind:[],categoryTab:'all',level:[],rarity:[],versions:[],effects:[],effectMode:'all',errataDate:'',proper:false,recommended:false});
   const defaultFilter = () => ({...emptyFilter(),rarity:['2','3','4'],keepUnknownRarity:true});
   function filterCards(cards, f, cast, effectIndex=customEffectIndex) {
     const words = norm(f.q).trim().split(/\s+/).filter(Boolean);
     const result = cards.filter(c => {
       if (words.some(w => !c.search.includes(w))) return false;
-      if (f.errataDate && (f.errataDate==='any'?!c.errata:c.errata?.date!==f.errataDate))return false;
+      if (!matchesChangeDate(c,f.errataDate))return false;
       if (f.categoryTab!=='all' && categoryKey(c)!==f.categoryTab) return false;
       for (const k of ['kind','level','rarity']) if (f[k].length && !(k==='rarity' && f.keepUnknownRarity && !Number.isFinite(c.rarity)) && !f[k].map(String).includes(String(c[k]))) return false;
       if (f.versions.length && !f.versions.some(v => c.versions.includes(Number(v)))) return false;
@@ -696,7 +703,7 @@
   function setTab(tab){$('.shell').dataset.tab=tab;$$('[data-action=tab]').forEach(b=>b.classList.toggle('active',b.dataset.value===tab));}
   function filterUI(){
     const row=(key,title,values)=>`<div class="filter-row"><strong>${title}</strong>${Object.entries(values).map(([v,t])=>`<label class="check"><input type="checkbox" data-filter="${key}" value="${v}" ${filter[key]?.includes(v)?'checked':''} ${key==='effects' && Object.hasOwn(CUSTOM_EFFECTS,v)?'data-custom-effect disabled title="独自能力データを読み込み中"':''}>${esc(t)}</label>`).join('')}</div>`;
-    $('#filter-controls').innerHTML=row('kind','カード種別',{skill:'通常スキル',mskill:'マスタースキル',assist:'アシスト',soul:'ソウル'})+row('level','使用レベル',{1:1,2:2,3:3,4:4,5:5,6:6,7:7})+row('rarity','レアリティ',RARITY)+row('effects','上昇能力',EFFECTS)+`<div class="filter-row"><strong>能力の条件</strong><select id="effect-mode" aria-label="上昇能力の条件"><option value="all">すべて含む</option><option value="any">いずれか含む</option></select></div>`+row('versions','バージョン等',VERSIONS)+`<div class="filter-row"><label for="errata-date"><strong>エラッタ適用日</strong></label><select id="errata-date" aria-label="エラッタ適用日" disabled><option value="">すべて</option></select></div>`+`<div class="filter-row"><label class="check"><input type="checkbox" data-filter="proper">選択キャストの専用アシスト</label></div>`;
+    $('#filter-controls').innerHTML=row('kind','カード種別',{skill:'通常スキル',mskill:'マスタースキル',assist:'アシスト',soul:'ソウル'})+row('level','使用レベル',{1:1,2:2,3:3,4:4,5:5,6:6,7:7})+row('rarity','レアリティ',RARITY)+row('effects','上昇能力',EFFECTS)+`<div class="filter-row"><strong>能力の条件</strong><select id="effect-mode" aria-label="上昇能力の条件"><option value="all">すべて含む</option><option value="any">いずれか含む</option></select></div>`+row('versions','バージョン等',VERSIONS)+`<div class="filter-row"><label for="errata-date"><strong>エラッタ・調整日</strong></label><select id="errata-date" aria-label="エラッタ・調整日" disabled><option value="">すべて</option></select></div>`+`<div class="filter-row"><label class="check"><input type="checkbox" data-filter="proper">選択キャストの専用アシスト</label></div>`;
   }
   let latestRelease=null, updatePending=false, updateCheckedAt=0, updateChecking=false;
   let referenceData=null, referenceMap=new Map(), referenceState='読込中', referenceLevel=8, referenceActive=true;
@@ -716,14 +723,14 @@
     const row=referenceFor(c,referenceMap);
     return `<section class="reference"><strong>ステータス参考値（Wiki掲載値）</strong><p>強化値別の記載がある項目のみ補正。実際の威力ではありません。</p>${Object.entries(STAT_LABELS).map(([key,label])=>{
       const v=row?.stats[key],normal=referenceValue(v,c,false,referenceCastContext(),key),special=referenceValue(v,c,true,referenceCastContext(),key),unit='';
-      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && !c.errata?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
+      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && !c.errata && !balanceIndex.get(c.id)?.unknownActive.includes(key)?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
     }).join('')}<p>確認日 ${esc(referenceData?.reviewedAt || '—')}。能力への言及がなければ0。数値不明は最後の掲載値を使用し、旧値は区別します。</p></section>`;
   }
   function referenceDeck(e){
     const values=referenceTotals(e.slots,catalog,referenceMap,referenceLevel,referenceActive,referenceCastContext().castName,referenceCastContext().role);
     return `<section class="reference"><strong>装備の掲載値小計（参考）</strong><div>${Object.entries(values).map(([k,v])=>`${STAT_LABELS[k]} ${v.known?(v.approximate?'≈':'')+refNumber(v.value):'—'} <small>不明${v.unknown}枚${v.calibrated?' · 強化値対応'+v.calibrated+'枚':''}${v.historical?' · 旧値'+v.historical+'枚':''}</small>`).join('<br>')}</div><details><summary>計算条件・注意</summary><label>想定Lv <select id="reference-level">${Array.from({length:8},(_,i)=>`<option ${referenceLevel===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><label><input id="reference-active" type="checkbox" ${referenceActive?'checked':''}>特殊効果の最大成長・条件達成を仮定</label><p>Wiki掲載値の比較用。記載のない強化値は未補正。装備条件・MSカテゴリ・専用ロールは対応項目のみ判定。≈は概算を含む小計。†は修正後の数値が未判明のため最後の掲載値を使用。影響なしを公式効果文で確認できた項目は0。${referenceActive?'成長型は最大値を使用。森の内外など相反する条件を含む個別最大の小計であり、全効果が同時発動する実戦値ではありません。戦闘条件を仮定しますが、装備条件の不足は除外し、発動する低下効果も差し引きます。':'通常値と対応する装備条件が成立する効果を集計。'}リザーブ・キャスト基礎値・バフ・未収録の増減は含みません。能力間で尺度が異なるため、SS・DS・スキル同士は合算しません。</p><p>${esc(referenceState)} · ${esc(referenceData?.reviewedAt || '')}</p></details></section>`;
   }
-  async function loadReference(file='reference-stats-1.5.7.json'){
+  async function loadReference(file='reference-stats-1.5.8.json'){
     const ctl=new AbortController();aborts.add(ctl);const timer=setTimeout(()=>ctl.abort(),12000);
     try{
       const response=await fetch('https://satokoyo.github.io/wlw/'+file,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
@@ -732,10 +739,12 @@
       // Only fixed, reviewed source links may be rendered.
       for(const page of [939,778,788,769,945,1005,984])if(data.sources?.[page]!==`https://w.atwiki.jp/wlws/pages/${page}.html`)throw Error('出典が不正です');
       if(!host.isConnected)return;
+      balanceIndex=new Map(data.balance.cards.map(row=>[row.id,{...row,date:data.balance.date,version:data.balance.version}]));
       referenceData=data;referenceMap=index;customEffectIndex=effects;errataIndex=revisions;referenceState='取得済み';
       for(const [id,c] of catalog)catalog.set(id,applyCardErrata(c));
       if(engine){engine.cards=engine.cards.map(c=>applyCardErrata(c));engine.rankings=engine.rankings.map(c=>applyCardErrata(c));engine.currentDetail=applyCardErrata(engine.currentDetail);engine.selected=applyCardErrata(engine.selected);if(engine.allowed)engine.allowed=new Map([...engine.allowed].map(([id,c])=>[id,applyCardErrata(c)]));}
-      $('#errata-date').innerHTML='<option value="">すべて</option><option value="any">収録済みエラッタすべて</option>'+[...new Set([...revisions.values()].map(r=>r.date))].sort().reverse().map(date=>`<option value="${date}">${date.replaceAll('-','/')}（${esc([...new Set([...revisions.values()].filter(r=>r.date===date).map(r=>r.version))].join(' / '))}）</option>`).join('');$('#errata-date').value=filter.errataDate;$('#errata-date').disabled=false;updateNotice();
+      const changes=[...revisions.values(),...balanceIndex.values()];
+      $('#errata-date').innerHTML='<option value="">すべて</option><option value="any">収録済みの変更すべて</option>'+[...new Set(changes.map(r=>r.date))].sort().reverse().map(date=>`<option value="${date}">${date.replaceAll('-','/')}（${esc([...new Set(changes.filter(r=>r.date===date).map(r=>r.version))].join(' / '))}）</option>`).join('');$('#errata-date').value=filter.errataDate;$('#errata-date').disabled=false;updateNotice();
     }catch(err){referenceState='取得できません（カード編集は利用できます）';}
     finally{clearTimeout(timer);aborts.delete(ctl);if(host.isConnected){$$('[data-custom-effect]').forEach(el=>{el.disabled=referenceState!=='取得済み';el.title=el.disabled?'独自能力データを取得できません。メニューから再読込してください。':'条件付き・固有の上昇効果を含みます';});deckRenderKey='';listRef=null;render();}}
   }
@@ -817,7 +826,7 @@
     if(!engine)return;
     const e=engine, cacheKey=JSON.stringify(filter)+'|'+e.cast+'|'+e.loading+'|'+(e.current?.id || '')+'|'+(e.slot?slotKey(e.slot):'');
     const changed=listRef!==e.cards || listFilter!==cacheKey || visible<drawn;
-    if(changed){listRef=e.cards;listFilter=cacheKey;filteredCache=e.loading?[]:filterCards(e.cards,filter,e.cast);drawn=0;$('#card-grid').replaceChildren();const recommended=leadingCards(filteredCache,e.loading || (filter.errataDate && (filter.errataDate==='any'?!e.currentDetail?.errata:e.currentDetail?.errata?.date!==filter.errataDate)) || (filter.rarity.length && !filter.rarity.includes(String(e.currentDetail?.rarity)))?null:e.currentDetail,e.slots);$('#recommendations').hidden=!recommended.length;$('#recommend-grid').innerHTML=recommended.map(c=>cardMarkup(c,e)).join('');}
+    if(changed){listRef=e.cards;listFilter=cacheKey;filteredCache=e.loading?[]:filterCards(e.cards,filter,e.cast);drawn=0;$('#card-grid').replaceChildren();const recommended=leadingCards(filteredCache,e.loading || !matchesChangeDate(e.currentDetail,filter.errataDate) || (filter.rarity.length && !filter.rarity.includes(String(e.currentDetail?.rarity)))?null:e.currentDetail,e.slots);$('#recommendations').hidden=!recommended.length;$('#recommend-grid').innerHTML=recommended.map(c=>cardMarkup(c,e)).join('');}
     const list=filteredCache;
     $('#count').textContent=e.loading?'読み込み中…':list.length+'枚';
     const tags=[];if(filter.q)tags.push('検索：'+filter.q);
@@ -842,9 +851,10 @@
   function renderDetail(){
     const e=engine,c=e.selected,detail=$('.detail');
     if(!c){detail.innerHTML='<div class="detail-title"><h2>カードの効果</h2><button data-action="detail-close">閉じる</button></div><div class="empty">デッキの枠、または一覧のカードを選んでください。</div>';return;}
+    const balance=balanceIndex.get(c.id);
     const why=e.reason(c), current=e.current;
     const equipped=e.slots.filter(s=>s.id===c.id).map(slotLabel);
-    detail.innerHTML=`<div class="detail-title"><h2>${esc(c.name)}</h2><button data-action="detail-close">閉じる</button></div><div class="detail-summary"><img class="portrait" src="${img(c)}" alt="${esc(c.name)}"><div class="data"><span>${esc(LABEL[c.kind])}</span>${c.level?`<span>使用可能 Lv.${c.level}</span>`:''}${c.rarity?`<span>${RARITY[c.rarity]||c.rarity}</span>`:''}<span>強化 ${esc(overlap(c))}</span>${c.mp!=null?`<span>MP ${c.mp}</span>`:''}${c.uses!=null?`<span>使用回数 ${c.uses}</span>`:''}${c.first!=null?`<span>初回CT ${c.first}</span>`:''}${c.next!=null?`<span>再使用CT ${c.next}</span>`:''}</div></div><div class="detail-body">${equipped.length?`<p class="muted">装備中：${esc(equipped.join(' ／ '))}</p>`:''}${c.errata?`<p class="muted errata-note">エラッタ ${esc(c.errata.date.replaceAll('-','/'))} · Ver.${esc(c.errata.version)}${new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})<c.errata.date?'（適用予定の内容）':''}<br>変更された攻撃補正の数値は未確認のため？で表示します。</p>`:''}<div class="effect">${c.effect?effectHTML(c.effect):esc(c.previewStatus || '効果情報は未取得です。')}</div>${c.peculiar.map(r=>`<p class="muted">固有効果：${esc(r.na)}のみ適用</p>`).join('')}${c.boosts.length?`<p class="muted">強化対象：${esc(c.boosts.join('・'))}</p>`:''}${referenceDetail(c)}${acquisitionHTML(c,referenceData?.acquisition)}</div><div class="actions"><p class="reason">${esc(why || (c.equipped?'他枠に装備中です。公式の入れ替え処理で構成を更新します。':slotLabel(current)+'にセットします'))}</p><button class="primary" data-action="save" ${why?'disabled':''}>この枠にセット</button>${current?.editable && current.id?`<button data-action="remove" ${e.locked||e.loading?'disabled':''}>この枠のカードをはずす</button>`:''}</div>`;
+    detail.innerHTML=`<div class="detail-title"><h2>${esc(c.name)}</h2><button data-action="detail-close">閉じる</button></div><div class="detail-summary"><img class="portrait" src="${img(c)}" alt="${esc(c.name)}"><div class="data"><span>${esc(LABEL[c.kind])}</span>${c.level?`<span>使用可能 Lv.${c.level}</span>`:''}${c.rarity?`<span>${RARITY[c.rarity]||c.rarity}</span>`:''}<span>強化 ${esc(overlap(c))}</span>${c.mp!=null?`<span>MP ${c.mp}</span>`:''}${c.uses!=null?`<span>使用回数 ${c.uses}</span>`:''}${c.first!=null?`<span>初回CT ${c.first}</span>`:''}${c.next!=null?`<span>再使用CT ${c.next}</span>`:''}</div></div><div class="detail-body">${balance?`<p><strong>Ver.${esc(balance.version)} 調整</strong><br>${esc(balance.note)}</p>`:''}${equipped.length?`<p class="muted">装備中：${esc(equipped.join(' ／ '))}</p>`:''}${c.errata?`<p class="muted errata-note">エラッタ ${esc(c.errata.date.replaceAll('-','/'))} · Ver.${esc(c.errata.version)}${new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})<c.errata.date?'（適用予定の内容）':''}<br>変更された攻撃補正の数値は未確認のため？で表示します。</p>`:''}<div class="effect">${c.effect?effectHTML(c.effect):esc(c.previewStatus || '効果情報は未取得です。')}</div>${c.peculiar.map(r=>`<p class="muted">固有効果：${esc(r.na)}のみ適用</p>`).join('')}${c.boosts.length?`<p class="muted">強化対象：${esc(c.boosts.join('・'))}</p>`:''}${referenceDetail(c)}${acquisitionHTML(c,referenceData?.acquisition)}</div><div class="actions"><p class="reason">${esc(why || (c.equipped?'他枠に装備中です。公式の入れ替え処理で構成を更新します。':slotLabel(current)+'にセットします'))}</p><button class="primary" data-action="save" ${why?'disabled':''}>この枠にセット</button>${current?.editable && current.id?`<button data-action="remove" ${e.locked||e.loading?'disabled':''}>この枠のカードをはずす</button>`:''}</div>`;
   }
   let publicPreviewPromise=null;
   async function publicPreviewIndex(){

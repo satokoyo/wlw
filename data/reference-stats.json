@@ -4634,5 +4634,162 @@
     "フィー・ラプンツェル": "attacker",
     "マリー・ラプンツェル": "fighter",
     "パピール": "fighter"
+  },
+  "balance": {
+    "date": "2026-11-30",
+    "version": "5.38-S",
+    "source": "https://info-wonder.sega.jp/13242/",
+    "cards": [
+      {
+        "id": "e784cb3fa47685e6438a2bfc778ec824",
+        "name": "九環の錫杖",
+        "note": "ドロー攻撃力の上昇量が低下。",
+        "unknownActive": [
+          "ds"
+        ]
+      },
+      {
+        "id": "0a838489b784e18c65ea122e108ede43",
+        "name": "鍔鳴る人喰いの魔刃",
+        "note": "命中ごとの攻撃力上昇量と上限が低下。上限に必要な命中回数は同じ。",
+        "unknownActive": [
+          "ss",
+          "ds",
+          "skill"
+        ]
+      },
+      {
+        "id": "38c9063fd5d62cdfda3023085b79490e",
+        "name": "マグスの魔笛",
+        "note": "ストレート攻撃力の上昇量が低下。",
+        "unknownActive": [
+          "ss"
+        ]
+      },
+      {
+        "id": "1392a9b2bb1de6b603731bd2c263bb6f",
+        "name": "虹を映す勇気の羽",
+        "note": "ストレート攻撃力の上昇量が低下。",
+        "unknownActive": [
+          "ss"
+        ]
+      },
+      {
+        "id": "52acf4733e6a79e6b7ad4acb40657892",
+        "name": "花の妖精王子の羽",
+        "note": "命中ごとのスキル攻撃力上昇量と上限が低下。上限に必要な命中回数は同じ。",
+        "unknownActive": [
+          "skill"
+        ]
+      },
+      {
+        "id": "7f1fcd0ef6353252d6b3c2759de44a71",
+        "name": "乙女が流した神秘の涙",
+        "note": "ドロー攻撃力の上昇量が低下。",
+        "unknownActive": [
+          "ds"
+        ]
+      },
+      {
+        "id": "4ccd1d052855441e90211d1f072634f0",
+        "name": "伝国の玉璽",
+        "note": "スキル攻撃力の上昇量が低下。",
+        "unknownActive": [
+          "skill"
+        ]
+      },
+      {
+        "id": "ee3ccb26f07258c88adc1bf8c5d8e00c",
+        "name": "天女トヨウケビメ",
+        "note": "ドローとスキルの消費MP軽減量が低下。",
+        "unknownActive": []
+      },
+      {
+        "id": "dd47dca93b9e4165ba11461fe27ffd4b",
+        "name": "竜駆る乙女　レダ",
+        "note": "命中ごとのストレート攻撃力上昇量と上限、ストレート射程の上昇量が低下。攻撃力が上限に達する命中回数は同じ。",
+        "unknownActive": [
+          "ss"
+        ]
+      },
+      {
+        "id": "32be3604dc534278091f1e11b10f7d48",
+        "name": "ドール・マイ・ディア",
+        "note": "終点から自身へ戻る貫通攻撃のダメージが増加。",
+        "unknownActive": []
+      },
+      {
+        "id": "e09be9963117d62ab6884cdebfad6439",
+        "name": "７７７ラブストーリー",
+        "note": "効果時間が延長。",
+        "unknownActive": []
+      },
+      {
+        "id": "5c6d79e26df9483c8d4d0b91d232f756",
+        "name": "茨の廻廊",
+        "note": "消費MPが減少。",
+        "unknownActive": []
+      },
+      {
+        "id": "be33f95260479f8f86c0e03e1b400f93",
+        "name": "百年の眠り",
+        "note": "爆発までの時間と自身のスリープ時間が短縮。HP・MP回復量が増加し、ドロー攻撃力が上がるまでの時間が短縮。",
+        "unknownActive": []
+      },
+      {
+        "id": "7139111669f96048fdff99dcf3fe807b",
+        "name": "夢刃正眼",
+        "note": "ストレート攻撃力の上昇量が低下。",
+        "unknownActive": []
+      },
+      {
+        "id": "f0145f26feb2ccfb87981ca1988224f8",
+        "name": "ライオズ・アンティ",
+        "note": "ストレート射程の上昇量と上限が低下。上限に達するまでの時間は同じ。",
+        "unknownActive": []
+      },
+      {
+        "id": "a940c952b2904af89b8f88658169d10e",
+        "name": "雷斧落とし",
+        "note": "射程が延長。",
+        "unknownActive": []
+      },
+      {
+        "id": "87790839af138248fd2ce610a857f4cc",
+        "name": "足柄流突き出し",
+        "note": "射程が延長。",
+        "unknownActive": []
+      },
+      {
+        "id": "d39561e63c9be8a084c9d0693b21b159",
+        "name": "おおきくなるよ！",
+        "note": "スピードの上昇量が増加。",
+        "unknownActive": []
+      },
+      {
+        "id": "0be1ecc8f47c70073c70e4bb8fc7526c",
+        "name": "百鬼掃討の構え",
+        "note": "攻撃力とスピードの上昇量が増加。",
+        "unknownActive": []
+      },
+      {
+        "id": "d2b6adec081711526387039969560b52",
+        "name": "ウパシサンベ",
+        "note": "HP回復量が低下。",
+        "unknownActive": []
+      },
+      {
+        "id": "90e3935c42254a4f7fb97afec2eb7dec",
+        "name": "ピリカアットゥシ",
+        "note": "攻撃を無効化できる回数が減少。",
+        "unknownActive": []
+      },
+      {
+        "id": "0fc9246d09a1b0e0f15548a38bef7a34",
+        "name": "ライオンの勇気や！",
+        "note": "ダブルトリガー時の効果時間が延長し、自身の攻撃力上昇量が増加。",
+        "unknownActive": []
+      }
+    ]
   }
 }
