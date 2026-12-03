@@ -4131,13 +4131,16 @@
       "stats": {
         "ss": {
           "base": 4,
-          "active": 10,
-          "note": "成長後の追加分は概算。旧版の11〜12は使用しない",
+          "active": 8.5,
+          "note": "アタッカーで10ヒット完成時の通常分込み。12月2日の検証配信に基づく報告の約8.5目盛り。",
           "source": 939,
           "approximate": true,
           "approximateStates": [
             "active"
-          ]
+          ],
+          "role": "attacker",
+          "reviewedVersion": "5.38-S",
+          "report": "https://x.com/Valefor_game/status/2128048230160380055"
         }
       }
     },

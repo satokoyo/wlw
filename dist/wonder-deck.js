@@ -4,7 +4,7 @@
 /* WonderLandDeck 1.0 — self-contained Wonder.NET deck editor. */
 (function () {
   'use strict';
-  const VERSION = '1.5.9';
+  const VERSION = '1.5.10';
   const GROUPS = ['skill', 'master', 'assist', 'soul', 'reserve'];
   const TYPES = {1: 'skill', 2: 'assist', 3: 'soul', 8: 'mskill'};
   const LABEL = {skill: 'スキル', assist: 'アシスト', soul: 'ソウル', mskill: 'マスタースキル', reserve: 'リザーブ'};
@@ -724,14 +724,14 @@
     const row=referenceFor(c,referenceMap);
     return `<section class="reference"><strong>ステータス参考値（Wiki掲載値）</strong><p>強化値別の記載がある項目のみ補正。実際の威力ではありません。</p>${Object.entries(STAT_LABELS).map(([key,label])=>{
       const v=row?.stats[key],normal=referenceValue(v,c,false,referenceCastContext(),key),special=referenceValue(v,c,true,referenceCastContext(),key),unit='';
-      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && (v.reviewedVersion || (!c.errata && !balanceIndex.get(c.id)?.unknownActive.includes(key)))?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
+      return `<p><b>${label}</b> 通常 ${Number.isFinite(normal.value)?(normal.historical?'旧掲載値 ':'')+(normal.approximate?'約':'')+refNumber(normal.value)+unit:'？'} ／ 特殊込み ${Number.isFinite(special.value)?(special.historical?'旧掲載値 ':'')+(special.approximate?'約':'')+refNumber(special.value)+unit:'？'}${normal.noImpact?'<br>公式効果文にこの能力への影響なし':''}${v && (v.reviewedVersion || (!c.errata && !balanceIndex.get(c.id)?.unknownActive.includes(key)))?`<br>${esc((v.note || '追加条件の記載なし').replace(/[％%]/g,''))}${normal.calibrated?' · 所持強化値の記載あり':''} · <a href="${v.report==='https://x.com/Valefor_game/status/2128048230160380055'?v.report:referenceData.sources[v.source]}" target="_blank" rel="noopener noreferrer">出典</a>`:''}</p>`;
     }).join('')}<p>確認日 ${esc(referenceData?.reviewedAt || '—')}。能力への言及がなければ0。数値不明は最後の掲載値を使用し、旧値は区別します。</p></section>`;
   }
   function referenceDeck(e){
     const values=referenceTotals(e.slots,catalog,referenceMap,referenceLevel,referenceActive,referenceCastContext().castName,referenceCastContext().role);
     return `<section class="reference"><strong>装備の掲載値小計（参考）</strong><div>${Object.entries(values).map(([k,v])=>`${STAT_LABELS[k]} ${v.known?(v.approximate?'≈':'')+refNumber(v.value):'—'} <small>不明${v.unknown}枚${v.calibrated?' · 強化値対応'+v.calibrated+'枚':''}${v.historical?' · 旧値'+v.historical+'枚':''}</small>`).join('<br>')}</div><details><summary>計算条件・注意</summary><label>想定Lv <select id="reference-level">${Array.from({length:8},(_,i)=>`<option ${referenceLevel===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><label><input id="reference-active" type="checkbox" ${referenceActive?'checked':''}>特殊効果の最大成長・条件達成を仮定</label><p>Wiki掲載値の比較用。記載のない強化値は未補正。装備条件・MSカテゴリ・専用ロールは対応項目のみ判定。≈は概算を含む小計。†は修正後の数値が未判明のため最後の掲載値を使用。影響なしを公式効果文で確認できた項目は0。${referenceActive?'成長型は最大値を使用。森の内外など相反する条件を含む個別最大の小計であり、全効果が同時発動する実戦値ではありません。戦闘条件を仮定しますが、装備条件の不足は除外し、発動する低下効果も差し引きます。':'通常値と対応する装備条件が成立する効果を集計。'}リザーブ・キャスト基礎値・バフ・未収録の増減は含みません。能力間で尺度が異なるため、SS・DS・スキル同士は合算しません。</p><p>${esc(referenceState)} · ${esc(referenceData?.reviewedAt || '')}</p></details></section>`;
   }
-  async function loadReference(file='reference-stats-1.5.9.json'){
+  async function loadReference(file='reference-stats-1.5.10.json'){
     const ctl=new AbortController();aborts.add(ctl);const timer=setTimeout(()=>ctl.abort(),12000);
     try{
       const response=await fetch('https://satokoyo.github.io/wlw/'+file,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
